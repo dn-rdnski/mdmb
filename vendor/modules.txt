@@ -1,0 +1,20 @@
+# github.com/google/uuid v1.3.0
+github.com/google/uuid
+# github.com/groob/plist v0.0.0-20220217120414-63fa881b19a5
+github.com/groob/plist
+# github.com/jessepeterson/cfgprofiles v0.4.0
+github.com/jessepeterson/cfgprofiles
+# github.com/smallstep/pkcs7 v0.0.0-20240911091500-b1cae6277023
+github.com/smallstep/pkcs7
+github.com/smallstep/pkcs7/internal/legacy/x509
+# github.com/smallstep/scep v0.0.0-20240925131050-18439bca3e8e
+github.com/smallstep/scep
+github.com/smallstep/scep/cryptoutil
+github.com/smallstep/scep/x509util
+# go.etcd.io/bbolt v1.3.3
+go.etcd.io/bbolt
+# golang.org/x/crypto v0.27.0
+golang.org/x/crypto/cryptobyte
+golang.org/x/crypto/cryptobyte/asn1
+# golang.org/x/sys v0.25.0
+golang.org/x/sys/unix
