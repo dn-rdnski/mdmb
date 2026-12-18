@@ -136,6 +136,13 @@ func csrFromSCEPProfilePayload(pl *cfgprofiles.SCEPPayload, device *Device, rand
 				tmpl.Subject.OrganizationalUnit = values
 			case "CN":
 				tmpl.Subject.CommonName = values[0]
+			case "2.5.4.5":
+				tmpl.Subject.SerialNumber = values[0]
+			case "0.9.2342.19200300.100.1.25": // domainComponent
+				tmpl.Subject.ExtraNames = append(tmpl.Subject.ExtraNames, pkix.AttributeTypeAndValue{
+					Type:  asn1.ObjectIdentifier{0, 9, 2342, 19200300, 100, 1, 25},
+					Value: values[0],
+				})
 			default:
 				// TODO: arbitrary OIDs not yet supported
 				return nil, fmt.Errorf("unhandled OID in SCEP payload: %v", onv)
