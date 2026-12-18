@@ -166,10 +166,18 @@ func encryptAESGCM(content []byte, key []byte) ([]byte, *encryptedContentInfo, e
 	return key, &eci, nil
 }
 
-func encryptDESCBC(content []byte, key []byte) ([]byte, *encryptedContentInfo, error) {
+func encryptDESCBC(content []byte, key []byte, tripleDES bool) ([]byte, *encryptedContentInfo, error) {
+	keySize := 8
+	newCipher := des.NewCipher
+	algorithm := OIDEncryptionAlgorithmDESCBC
+	if tripleDES {
+		keySize = 24
+		newCipher = des.NewTripleDESCipher
+		algorithm = asn1.ObjectIdentifier{1, 2, 840, 113549, 3, 7}
+	}
 	if key == nil {
 		// Create DES key
-		key = make([]byte, 8)
+		key = make([]byte, keySize)
 
 		_, err := rand.Read(key)
 		if err != nil {
@@ -185,7 +193,7 @@ func encryptDESCBC(content []byte, key []byte) ([]byte, *encryptedContentInfo, e
 	}
 
 	// Encrypt padded content
-	block, err := des.NewCipher(key)
+	block, err := newCipher(key)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -201,7 +209,7 @@ func encryptDESCBC(content []byte, key []byte) ([]byte, *encryptedContentInfo, e
 	eci := encryptedContentInfo{
 		ContentType: OIDData,
 		ContentEncryptionAlgorithm: pkix.AlgorithmIdentifier{
-			Algorithm:  OIDEncryptionAlgorithmDESCBC,
+			Algorithm:  algorithm,
 			Parameters: asn1.RawValue{Tag: 4, Bytes: iv},
 		},
 		EncryptedContent: marshalEncryptedContent(cyphertext),
@@ -286,7 +294,7 @@ func Encrypt(content []byte, recipients []*x509.Certificate) ([]byte, error) {
 	// Apply chosen symmetric encryption method
 	switch ContentEncryptionAlgorithm {
 	case EncryptionAlgorithmDESCBC:
-		key, eci, err = encryptDESCBC(content, nil)
+		key, eci, err = encryptDESCBC(content, nil, true)
 	case EncryptionAlgorithmAES128CBC:
 		fallthrough
 	case EncryptionAlgorithmAES256CBC:
@@ -408,7 +416,7 @@ func EncryptUsingPSK(content []byte, key []byte) ([]byte, error) {
 	// Apply chosen symmetric encryption method
 	switch ContentEncryptionAlgorithm {
 	case EncryptionAlgorithmDESCBC:
-		_, eci, err = encryptDESCBC(content, key)
+		_, eci, err = encryptDESCBC(content, key, false)
 
 	case EncryptionAlgorithmAES128GCM:
 		fallthrough

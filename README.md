@@ -11,6 +11,36 @@ The goal of this project is to facilitate testing of Apple MDM servers in variou
   - Monitoring & validation
   - CI/CD
 
+## Fork info
+
+This fork preserves the changes needed to simulate iOS enrollment against
+an MDM system served on Rocky Linux 9 with Openssl 3. Tested with a single 
+simulated device and an enrollment plist manually extracted from the bootstrap 
+download.
+
+- **Rocky Linux 8 MDM server:** Enrollment and MDM check-in worked with only the
+  [CSR subject change](internal/device/scep.go) that preserves `domainComponent`
+  (`0.9.2342.19200300.100.1.25`). No PKCS#7 patch was needed.
+- **Rocky Linux 9 MDM server:** The unmodified PKCS#7 dependency sent single
+  DES-CBC, although the server advertised 3DES. Switching the request envelope
+  to 3DES-CBC, with SHA-1 CMS signing unchanged, allowed certificate issuance
+  and MDM check-in. The server listed the simulator as a managed iOS device.
+  The earlier AES-GCM and `failInfo` experiments did not fix enrollment and
+  are not part of this patch.
+
+The [3DES patch](patches/scep-3des.patch) targets the pinned, vendored
+`smallstep/pkcs7` revision. It includes an offline test that checks both the
+algorithm identifier and that the ciphertext decrypts as 3DES. Run
+`make patch-scep-3des` to apply or check the patch; `make my` also runs that
+target before building with `-mod=vendor`. Re-running the target on patched
+files reports that the patch is already applied and leaves them unchanged.
+
+The Rocky 9 smoke test passed with the diagnostic build. Patch application was
+also verified in this fork, but its vendored Go test remains blocked by an
+unresolved `github.com/smallstep/pkcs7/internal/legacy/x509` import. Enrollment
+and check-in do not imply support for all MDM commands or policies; inventory
+and declarative management errors occurred after enrollment.
+
 ## Limitations
 
 ### Device simulation
