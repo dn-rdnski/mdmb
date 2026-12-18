@@ -16,7 +16,7 @@ The goal of this project is to facilitate testing of Apple MDM servers in variou
 This fork preserves the changes needed to simulate iOS enrollment against
 an MDM system served on Rocky Linux 9 with Openssl 3. Tested with a single 
 simulated device and an enrollment plist manually extracted from the bootstrap 
-download.
+download. Rocky linux 9 server had crypto-policies set to LEGACY mode.
 
 - **Rocky Linux 8 MDM server:** Enrollment and MDM check-in worked with only the
   [CSR subject change](internal/device/scep.go) that preserves `domainComponent`
